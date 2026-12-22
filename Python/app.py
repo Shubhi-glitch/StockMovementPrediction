@@ -12,8 +12,8 @@ app = Flask(__name__)
 model = joblib.load('./model/stock_movement_model.pkl')
 
 # Function to preprocess data and add technical indicators
-def preprocess_data(file_path):
-    df = pd.read_csv(file_path)
+def preprocess_data(file):
+    df = pd.read_csv(file)
     df['Date'] = pd.to_datetime(df['Date'])
     df = df.sort_values('Date')
 
@@ -46,12 +46,9 @@ def predict():
     if file.filename == '':
         return jsonify({'error': 'No file selected'})
     
-    file_path = f"./Data/{file.filename}"
-    file.save(file_path)
-
     try:
         # Preprocess data
-        df, features = preprocess_data(file_path)
+        df, features = preprocess_data(file)
 
         # Make predictions
         predictions = model.predict(features)
@@ -70,4 +67,4 @@ def predict():
         return jsonify({'error': str(e)})
 
 if __name__ == '__main__':
-    app.run(debug=True)
+    app.run()
